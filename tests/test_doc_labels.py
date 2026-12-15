@@ -24,3 +24,13 @@ def test_unknown_label_is_reported(tmp_path, monkeypatch):
     monkeypatch.setattr(check_doc_labels, "ROOT", tmp_path)
     problems = check_doc_labels.check()
     assert len(problems) == 1 and "Launch Rocket" in problems[0]
+
+
+def test_label_with_colon_outside_bold_is_checked(tmp_path, monkeypatch):
+    doc = tmp_path / "TUTORIAL.md"
+    doc.write_text("- **Image size**: ok\n- **Launch Rocket**: renamed\n- **Settings to know:** lead-in\n",
+                   encoding="utf-8")
+    monkeypatch.setattr(check_doc_labels, "DOC_FILES", [doc])
+    monkeypatch.setattr(check_doc_labels, "ROOT", tmp_path)
+    problems = check_doc_labels.check()
+    assert len(problems) == 1 and "Launch Rocket" in problems[0]

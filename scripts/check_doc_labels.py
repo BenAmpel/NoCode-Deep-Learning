@@ -9,8 +9,12 @@ icons such as emoji or "▶" and collapse whitespace.
 
 Two kinds of bold are not labels and are skipped:
 
-- a lead-in that ends in "." or ":" (for example **Goal.** or **Tip:**);
+- a lead-in with its "." or ":" inside the bold (for example **Goal.** or
+  **Settings to know:**);
 - text inside code blocks or inline code.
+
+So when a list item starts with a real label, put the colon outside the bold
+(**Image size**:) so the label is still checked.
 
 It also checks that every local image the docs link to exists.
 
