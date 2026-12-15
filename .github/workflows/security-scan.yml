@@ -37,11 +37,14 @@ jobs:
       # anything they pull in. `shell: bash` adds pipefail, so `tee` can't hide
       # the exit code.
       #
-      # Ignored until orjson ships a fix (added 2026-12-15): PYSEC-2026-4403 to
-      # 4406 affect orjson 3.13.0, the latest release, and no version clears all
-      # four. gradio requires orjson, so it cannot be dropped. The app serves
-      # only 127.0.0.1 with share=False, so only the local user can send input.
-      # Remove these flags once a fixed orjson is on PyPI.
+      # Ignored until orjson ships a fix (added 2026-12-15). Evidence is in the
+      # PR #19 description, "orjson advisories" section.
+      # - No orjson release fixes PYSEC-2026-4403 to 4406. 3.13.0 is the latest
+      #   and is affected (Trail of Bits write-up, 2026-12-10).
+      # - gradio requires orjson~=3.0, so orjson cannot be dropped.
+      # - app.py binds to 127.0.0.1 with share=False, so only the local user
+      #   can send input.
+      # - Remove these four flags once orjson ships a fixed release.
       - name: Dependency vulnerability audit
         id: pip_audit
         shell: bash
