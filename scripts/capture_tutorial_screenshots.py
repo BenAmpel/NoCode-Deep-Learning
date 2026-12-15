@@ -17,8 +17,9 @@ Two details keep the images stable and free of machine details:
 
 - Absolute paths of this checkout are shown as "NoCode-Deep-Learning/..."
   and the hardware card on the home screen is masked.
-- A PNG is only rewritten when more than 0.5% of its pixels changed, so a
-  rerun with no UI change does not produce a diff.
+- Run timestamps are shown as one fixed time, and a PNG is only rewritten
+  when more than 0.02% of its pixels changed clearly, so a rerun with no UI
+  change does not produce a diff.
 
 The app's saved workspace mode (outputs/project_state.json) is restored when
 the script ends.
@@ -68,16 +69,21 @@ def start_app(port: int) -> subprocess.Popen:
 
 # ── Page helpers ─────────────────────────────────────────────────────────────
 
-SANITIZE_JS = """
+SANITIZE_JS = r"""
 (root) => {
-  const swap = (s) => s.split(root).join('NoCode-Deep-Learning');
+  // Local paths become "NoCode-Deep-Learning/...", and run timestamps (bundle
+  // folder suffixes and history dates) become one fixed time, so reruns match.
+  const swap = (s) => s.split(root).join('NoCode-Deep-Learning')
+    .replace(/_\d{8}_\d{6}/g, '_20260101_120000')
+    .replace(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?/g, '2026-01-01 12:00');
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let node;
   while ((node = walker.nextNode())) {
-    if (node.nodeValue.includes(root)) node.nodeValue = swap(node.nodeValue);
+    const swapped = swap(node.nodeValue);
+    if (swapped !== node.nodeValue) node.nodeValue = swapped;
   }
   for (const el of document.querySelectorAll('input, textarea')) {
-    if (el.value && el.value.includes(root)) el.value = swap(el.value);
+    if (el.value && swap(el.value) !== el.value) el.value = swap(el.value);
   }
 }
 """
@@ -85,6 +91,11 @@ SANITIZE_JS = """
 
 def sanitize(page) -> None:
     page.evaluate(SANITIZE_JS, str(ROOT))
+    # Stop rather than publish a path from this machine.
+    home = str(Path.home())
+    if home in page.inner_text("body") or page.evaluate(
+            "(h) => [...document.querySelectorAll('input, textarea')].some(e => e.value.includes(h))", home):
+        raise RuntimeError(f"The page still shows a path under {home}. Extend SANITIZE_JS before taking pictures.")
     # Pop-up notices (toasts) and the keyboard skip link come and go with
     # timing and focus, so keep them out of the pictures.
     page.add_style_tag(content=".toast-wrap, .studio-skip-link { display: none !important; }")
@@ -144,7 +155,12 @@ def load_tutorial(page, modality: str) -> None:
 
 # ── Saving ───────────────────────────────────────────────────────────────────
 
-def changed_enough(old: Path, new: Path, threshold: float = 0.005) -> bool:
+def changed_enough(old: Path, new: Path, threshold: float = 0.0002) -> bool:
+    """True when more than ``threshold`` of the pixels differ clearly.
+
+    0.02% of the largest picture is about 800 pixels, less than one renamed
+    button, so a label change always counts. Anti-aliasing noise does not.
+    """
     if not old.is_file():
         return True
     try:
@@ -256,6 +272,15 @@ def run_tour(page, shots: Shooter) -> None:
     shots.shoot(page, "evaluate-tab", main)
     threshold_card = page.get_by_label("Decision threshold (flag when P(positive) ≥ threshold)").locator(
         "xpath=ancestor::div[contains(@class,'studio-card')][1]")
+    # Example dollar values, so the score chart has a shape to read.
+    for label, value in (("Value per caught positive ($)", "100"), ("Cost per false alarm ($)", "20"),
+                         ("Cost per missed positive ($)", "50")):
+        box = page.get_by_label(label, exact=True)
+        box.fill(value)
+        box.press("Tab")
+        page.wait_for_timeout(700)
+    page.get_by_role("button", name="Use best threshold").click()
+    page.wait_for_timeout(2500)
     shots.shoot(page, "threshold-cost", threshold_card)
 
     open_tab(page, "📈 Dashboard")
