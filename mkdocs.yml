@@ -1,14 +1,41 @@
 site_name: NoCode Deep Learning Studio
 site_description: Local-first no-code deep learning documentation
-site_url: https://github.com/BenAmpel/NoCode-Deep-Learning
+site_url: https://benampel.github.io/NoCode-Deep-Learning/
+repo_url: https://github.com/BenAmpel/NoCode-Deep-Learning
+edit_uri: edit/main/docs/
 theme:
   name: material
   features:
     - navigation.sections
     - navigation.top
     - content.code.copy
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+hooks:
+  - scripts/mkdocs_hooks.py
 nav:
   - Home: index.md
+  - Student tutorial: tutorial.md
+  - CIS 4730 course guide:
+      - Overview: course/index.md
+      - "Week 01: Introduction": course/week-01.md
+      - "Week 02: Neural networks": course/week-02.md
+      - "Week 03: Data engineering": course/week-03.md
+      - "Week 04: Text analytics": course/week-04.md
+      - "Week 05: Image, audio and video analytics": course/week-05.md
+      - "Week 06: Ethics and bias": course/week-06.md
+      - "Week 07: Time series": course/week-07.md
+      - "Week 08: Recommender systems": course/week-08.md
+      - "Week 09: Audio analysis": course/week-09.md
+      - "Week 10: Video detection": course/week-10.md
+      - "Week 11: Dashboards": course/week-11.md
+      - "Week 12: Deployment": course/week-12.md
+      - "Week 13: Capstone development": course/week-13.md
+      - "Week 14: Capstone presentations": course/week-14.md
   - Installation: installation.md
-  - Tutorials: tutorials.md
+  - Quickstart: tutorials.md
   - Architecture: architecture.md

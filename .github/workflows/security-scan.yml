@@ -36,11 +36,25 @@ jobs:
       # Fails the job on any known vulnerability in the pinned dependencies or
       # anything they pull in. `shell: bash` adds pipefail, so `tee` can't hide
       # the exit code.
+      #
+      # Ignored until orjson ships a fix (added 2026-12-15). Evidence is in the
+      # PR #19 description, "orjson advisories" section.
+      # - No orjson release fixes PYSEC-2026-4403 to 4406. 3.13.0 is the latest
+      #   and is affected (Trail of Bits write-up, 2026-12-10).
+      # - gradio requires orjson~=3.0, so orjson cannot be dropped.
+      # - app.py binds to 127.0.0.1 with share=False, so only the local user
+      #   can send input.
+      # - Remove these four flags once orjson ships a fixed release.
       - name: Dependency vulnerability audit
         id: pip_audit
         shell: bash
         run: |
-          pip-audit -r requirements.txt | tee pip-audit.txt
+          pip-audit -r requirements.txt \
+            --ignore-vuln PYSEC-2026-4403 \
+            --ignore-vuln PYSEC-2026-4404 \
+            --ignore-vuln PYSEC-2026-4405 \
+            --ignore-vuln PYSEC-2026-4406 \
+            | tee pip-audit.txt
 
       # The static scans still run (and still report) if the audit failed.
       # Medium-severity findings are written to the report; high severity fails the job.
