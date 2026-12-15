@@ -139,17 +139,22 @@ def load_tutorial(page, modality: str) -> None:
     """Load a built-in tutorial, then preview it, as the tutorial tells students to."""
     data_path = page.get_by_role("textbox", name=re.compile("^Data path"))
     old_path = data_path.input_value()
+    old_summary = summary_text(page)
     choose(page, "Tutorial modality", modality)
     page.get_by_role("button", name="✨ Load Tutorial").click()
     # The first load downloads or generates the dataset, then fills Data path.
     wait_for_text(page, lambda: data_path.input_value() if data_path.input_value() != old_path else "",
                   timeout=LOAD_TIMEOUT_MS)
-    page.wait_for_timeout(3000)
-    old_summary = summary_text(page)
-    open_tab(page, "🗂 Data")
-    page.get_by_role("button", name="🔍 Preview Dataset").click()
+    # Load Tutorial previews the new dataset itself; wait for that summary.
     wait_for_text(page, lambda: summary_text(page) if summary_text(page) != old_summary else "",
                   timeout=LOAD_TIMEOUT_MS)
+    page.wait_for_timeout(2000)
+    # Click Preview anyway, as the tutorial tells students to. It shows the
+    # same summary, so wait for the app to go quiet rather than for a change.
+    open_tab(page, "🗂 Data")
+    page.get_by_role("button", name="🔍 Preview Dataset").click()
+    page.wait_for_timeout(1000)
+    page.locator(".progress-text, .eta-bar").first.wait_for(state="hidden", timeout=LOAD_TIMEOUT_MS)
     page.wait_for_timeout(2500)
 
 
