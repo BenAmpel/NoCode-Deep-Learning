@@ -12,9 +12,9 @@
 
 ## What to look at
 
-- **Loss & accuracy curves:** a learning rate that is too high makes the loss jump around. Too few epochs stops the model before the loss levels off.
-- **Dropout:** randomly switching off neurons during training. Too much dropout lowers training accuracy.
-- **Model architecture (parameter counts):** the chart on the Train tab shows how many weights each layer has.
+- **Loss & accuracy curves**: a learning rate that is too high makes the loss jump around. Too few epochs stops the model before the loss levels off.
+- **Dropout**: randomly switching off neurons during training. Too much dropout lowers training accuracy.
+- **Model architecture (parameter counts)**: the chart on the Train tab shows how many weights each layer has.
 
 ## Business question
 

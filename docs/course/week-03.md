@@ -15,7 +15,7 @@
 
 - **Missing values and duplicates:** the quality report counts them before you train.
 - **Class balance:** a very small class may need **Auto-balance class weights** on the Model tab.
-- **Use random subset for quick experiments:** a smaller sample for fast trial runs before the full run.
+- **Use random subset for quick experiments**: a smaller sample for fast trial runs before the full run.
 
 ## Business question
 

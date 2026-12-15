@@ -13,8 +13,8 @@
 
 ## What to look at
 
-- **Detection breakdown:** how many objects of each class the model found.
-- **Confidence threshold:** a higher threshold shows fewer boxes with fewer false alarms but more missed objects.
+- **Detection breakdown**: how many objects of each class the model found.
+- **Confidence threshold**: a higher threshold shows fewer boxes with fewer false alarms but more missed objects.
 - **Detection versus classification:** detection boxes each object, while the video classifier gives one label per clip.
 
 ## Business question

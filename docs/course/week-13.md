@@ -13,7 +13,7 @@
 
 ## What to look at
 
-- **Model comparison table:** the Model Sweep ranks models by the metric you choose in **Sort by metric**.
+- **Model comparison table**: the Model Sweep ranks models by the metric you choose in **Sort by metric**.
 - **Cross-validation spread:** a model with a high average but a wide spread across folds is less reliable.
 - **The baseline:** every later model should beat the guided baseline by a margin that matters.
 

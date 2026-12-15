@@ -4,7 +4,7 @@
 
 ## Steps in the app
 
-1. Set **Tutorial modality** to `audio` and click **Load Tutorial**. The app downloads the Free Spoken Digit Dataset (about 10 MB) on first use. Click **Preview Dataset**.
+1. Set **Tutorial modality** to `audio` and click **Load Tutorial**. The app downloads the Free Spoken Digit Dataset (3,000 clips of spoken digits) on first use. Click **Preview Dataset**.
 2. On the **Data** tab, note **Sample rate Hz (audio)**, **Spectrogram image size** and **Mel bins**.
 3. In **Split, Subset & Cleaning**, turn on **Audio: add noise** and **Audio: time shift** so the model holds up on real recordings.
 4. Click **Train & Export** on the **Train** tab.
@@ -12,8 +12,8 @@
 
 ## What to look at
 
-- **Grad-CAM heatmap (image / audio / video):** which time and pitch regions of the spectrogram drove each prediction.
-- **Confusion Matrix:** which spoken digits sound alike to the model.
+- **Grad-CAM heatmap (image / audio / video)**: which time and pitch regions of the spectrogram drove each prediction.
+- **Confusion Matrix**: which spoken digits sound alike to the model.
 - **Your own voice:** whether accuracy holds for a speaker the model never heard.
 
 ## Business question

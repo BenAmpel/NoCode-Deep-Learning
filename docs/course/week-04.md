@@ -12,8 +12,8 @@
 
 ## What to look at
 
-- **Confusion Matrix:** which topics blur together.
-- **Confidence scores:** a low top score means the model is unsure, which is common for sentences that mix topics.
+- **Confusion Matrix**: which topics blur together.
+- **Confidence scores**: a low top score means the model is unsure, which is common for sentences that mix topics.
 - **Pretrained or from scratch:** compare the accuracy and the training time of the two runs.
 
 ## Business question

@@ -13,7 +13,7 @@
 ## What to look at
 
 - **One headline metric:** pick the metric your business problem cares about, and say why.
-- **Explanations:** a Grad-CAM or SHAP chart shows the audience why the model decides as it does.
+- **Explanations**: a Grad-CAM or SHAP chart shows the audience why the model decides as it does.
 - **Limitations:** the Data Quality Report and the confusion matrix show where the model is weak.
 
 ## Business question

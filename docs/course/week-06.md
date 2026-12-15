@@ -14,9 +14,9 @@ You need a tabular CSV with an outcome column (for example hired or not) and a g
 
 ## What to look at
 
-- **Rates by group:** how often each group receives the positive outcome. Large gaps can signal disparate impact even when the model never saw the group column.
+- **Rates by group**: how often each group receives the positive outcome. Large gaps can signal disparate impact even when the model never saw the group column.
 - **Proxy features:** columns such as zip code can stand in for a group the model never saw.
-- **SHAP feature importance (tabular):** which columns drive the predictions.
+- **SHAP feature importance (tabular)**: which columns drive the predictions.
 
 ## Business question
 

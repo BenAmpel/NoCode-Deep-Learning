@@ -16,7 +16,7 @@ The app does not include collaborative filtering or matrix factorization (the me
 
 - **The rank column:** 1 is the product the model rates most likely to be bought for that customer.
 - **The prob_ columns:** the probability for each class, which the app uses for ranking.
-- **ROC / AUC Curves:** how well the model separates bought from not bought.
+- **ROC / AUC Curves**: how well the model separates bought from not bought.
 
 ## Business question
 

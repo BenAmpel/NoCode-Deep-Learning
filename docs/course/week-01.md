@@ -12,9 +12,9 @@
 
 ## What to look at
 
-- **Accuracy:** the share of held-out digits the model labels correctly.
-- **Confusion Matrix:** which digits the model mixes up (for example 4 and 9) and why a person might mix them up too.
-- **Loss & accuracy curves:** on the Train tab, loss should fall and accuracy rise across epochs.
+- **Accuracy**: the share of held-out digits the model labels correctly.
+- **Confusion Matrix**: which digits the model mixes up (for example 4 and 9) and why a person might mix them up too.
+- **Loss & accuracy curves**: on the Train tab, loss should fall and accuracy rise across epochs.
 
 ## Business question
 

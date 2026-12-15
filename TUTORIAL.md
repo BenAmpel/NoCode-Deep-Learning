@@ -41,7 +41,7 @@ The app runs on your own computer. Your data stays on your machine, and you need
 
 ### First launch
 
-On the first launch the app downloads Python 3.12 and installs everything it needs. This takes about 5 minutes on typical Wi-Fi. Later launches take 3 to 5 seconds. The app then opens in your web browser at `http://127.0.0.1:7860` (an address that only your own computer can reach). Keep the app's window open while you work, because it runs the local server behind the page.
+On the first launch the app downloads Python 3.12 and installs everything it needs. This takes about 5 minutes on typical Wi-Fi. Later launches take 3 to 5 seconds. The app then opens in your web browser at `http://127.0.0.1:7860` (an address that only your own computer can reach). Leave the app running while you work, because it runs the local server behind the page.
 
 ### Install from the source code (optional)
 
@@ -62,9 +62,9 @@ python3 run_local.py
 
 The top of the page has four parts. Learn them first, because you will use them in every session.
 
-- **Workspace mode:** choose **Beginner**, **Guided** or **Advanced**. Beginner hides most advanced controls (for example the hyperparameters and the run history). Guided, the default, keeps the main workflow visible. Advanced shows every control. This tutorial uses **Guided**.
-- **Workspace cockpit:** a checklist of your current dataset, model, task and bundle name. The Next step card beside it tells you what to do next.
-- **Tutorial modality:** pick a built-in practice dataset and click **Load Tutorial**. The app downloads the dataset if needed and fills in sensible settings.
+- **Workspace mode**: choose **Beginner**, **Guided** or **Advanced**. Beginner hides most advanced controls (for example the hyperparameters and the run history). Guided, the default, keeps the main workflow visible. Advanced shows every control. This tutorial uses **Guided**.
+- **Workspace cockpit**: a checklist of your current dataset, model, task and bundle name. The Next step card beside it tells you what to do next.
+- **Tutorial modality**: pick a built-in practice dataset and click **Load Tutorial**. The app downloads the dataset if needed and fills in sensible settings.
 - **Tabs:** the main workflow runs left to right through **Data**, **Model**, **Train**, **Evaluate**, **Dashboard**, **Try Your Model** and **Export & History**. The **Language Model** tab sits in the same row. Two more tabs, **Object Detection** and **Annotation Studio**, sit behind the "..." button at the right end of the tab row when your window is narrow.
 
 The app calls a trained model plus everything needed to use it a bundle (a folder with the model file, its class labels and its preprocessing settings).
@@ -94,8 +94,8 @@ The Data Quality Report below the chart lists problems such as missing values or
 ### Step 3: choose a model
 
 1. Open the **Model** tab.
-2. Click **Get Guided Recommendations**. The app suggests a model and explains why.
-3. Click **Apply recommendations** to use the suggestion, or pick another entry in **Model architecture** yourself.
+2. Click **Get Guided Recommendations**. The app suggests a model and explains why (for Iris it suggests a `RandomForest`).
+3. For this first run, keep the tutorial's model: **Model architecture** stays on `MLP`, a small neural network. Later you can click **Apply recommendations** to train the suggested model and compare the two.
 4. Leave **Task** on `classification`.
 
 ![The Model tab with guided recommendations](docs/img/tutorial/model-tab.png)
@@ -149,9 +149,9 @@ Upload the ZIP in **Upload Dataset** (the **Data path** fills in by itself) or p
 
 **Settings to know:**
 
-- **Image size:** smaller sizes (96 to 160) train faster, larger sizes (224 to 320) keep more detail.
-- **Augmentation level:** random changes to training images (for example flips or color shifts) that help a model generalize. The **Split, Subset & Cleaning** section has one checkbox per change, such as **Image: horizontal flip** and **Image: rotation**.
-- **Model architecture:** with `fine-tune`, choose a pretrained network such as `MobileNetV3-Small` (fast) or `ResNet50` (larger). With `from_scratch`, `TinyCNN` is the quickest start.
+- **Image size**: smaller sizes (96 to 160) train faster, larger sizes (224 to 320) keep more detail.
+- **Augmentation level**: random changes to training images (for example flips or color shifts) that help a model generalize. The **Split, Subset & Cleaning** section has one checkbox per change, such as **Image: horizontal flip** and **Image: rotation**.
+- **Model architecture**: with `fine-tune`, choose a pretrained network such as `MobileNetV3-Small` (fast) or `ResNet50` (larger). With `from_scratch`, `TinyCNN` is the quickest start.
 
 **What to look at:** after training, the **Grad-CAM heatmap (image / audio / video)** on the Evaluate tab colors the pixels that drove each prediction. The Sample review section shows the images the model got wrong.
 
@@ -165,10 +165,10 @@ Upload the ZIP in **Upload Dataset** (the **Data path** fills in by itself) or p
 
 **Settings to know:**
 
-- **Task:** `classification` predicts a category, `regression` predicts a number (for example next month's sales), `clustering` groups rows without labels and `anomaly` flags unusual rows.
-- **Auto-clean tabular data:** turns on **Tabular missing-value strategy** (how to fill blanks) and **Clip extreme tabular values** (how to tame outliers). **Tabular scaling strategy** puts features on a common scale.
-- **Model architecture:** `from_scratch` offers neural networks (`MLP`) and classic models (`RandomForest`, `LogisticRegression`, `HistGradientBoosting`, `XGBoost`). Classic models often win on small tables, so compare them (see Model Sweep in [Export and share a model](#export-and-share-a-model)).
-- **Auto-balance class weights:** on the Model tab, makes rare classes count more when one class dominates.
+- **Task**: `classification` predicts a category, `regression` predicts a number (for example next month's sales), `clustering` groups rows without labels and `anomaly` flags unusual rows.
+- **Auto-clean tabular data**: turns on **Tabular missing-value strategy** (how to fill blanks) and **Clip extreme tabular values** (how to tame outliers). **Tabular scaling strategy** puts features on a common scale.
+- **Model architecture**: `from_scratch` offers neural networks (`MLP`) and classic models (`RandomForest`, `LogisticRegression`, `HistGradientBoosting`, `XGBoost`). Classic models often win on small tables, so compare them (see Model Sweep in [Export and share a model](#export-and-share-a-model)).
+- **Auto-balance class weights**: on the Model tab, makes rare classes count more when one class dominates.
 
 **What to look at:** the **SHAP feature importance (tabular)** chart on the Evaluate tab ranks the columns that drive predictions. The Group fairness card (see [Evaluate a model](#evaluate-a-model)) works only for tabular classification.
 
@@ -178,14 +178,14 @@ Upload the ZIP in **Upload Dataset** (the **Data path** fills in by itself) or p
 
 **Your own data:** a CSV with one column of text and one column of labels. Set **Input text column (X)** and **Label column** after **Preview Dataset**.
 
-**Practice dataset:** set **Tutorial modality** to `text` and click **Load Tutorial**. This loads about 900 posts from the 20 Newsgroups collection in three topics (space, hockey and politics).
+**Practice dataset:** set **Tutorial modality** to `text` and click **Load Tutorial**. This loads about 1,600 posts from the 20 Newsgroups collection in three topics (space, hockey and politics).
 
 ![The Data tab with the 20 Newsgroups text tutorial](docs/img/tutorial/data-text.png)
 
 **Settings to know:**
 
 - **Cleaning checkboxes:** **Lowercase text**, **Remove URLs from text**, **Remove punctuation from text**, **Remove common stop words** (words such as "the" and "and"), **Remove duplicate text rows**, **Apply stemming** and **Apply lightweight lemmatization** (both reduce words to a base form). The Data Quality Lab shows each change on real rows before you train.
-- **Model architecture:** `fine-tune` offers pretrained language models (`DistilBERT`, `BERT`, `RoBERTa`). `from_scratch` offers sequence models (`RNN`, `LSTM`, `BiLSTM`, `CNN-LSTM`, `Transformer`). `DistilBERT` is usually the strongest start but trains slowest on a laptop.
+- **Model architecture**: `fine-tune` offers pretrained language models (`DistilBERT`, `BERT`, `RoBERTa`). `from_scratch` offers sequence models (`RNN`, `LSTM`, `BiLSTM`, `CNN-LSTM`, `Transformer`). `DistilBERT` is usually the strongest start but trains slowest on a laptop.
 
 **What to look at:** the **Confusion Matrix** shows which topics blur together. On **Try Your Model**, the **Text** sub-tab takes any sentence in **Enter text** and shows the predicted label.
 
@@ -195,16 +195,16 @@ Upload the ZIP in **Upload Dataset** (the **Data path** fills in by itself) or p
 
 **Your own data:** one folder per class with `.wav`, `.mp3`, `.flac`, `.ogg` or `.m4a` files, zipped or as a folder path.
 
-**Practice dataset:** set **Tutorial modality** to `audio` and click **Load Tutorial**. This loads the Free Spoken Digit Dataset (digits 0 to 9, about 50 clips each, about 10 MB on first use).
+**Practice dataset:** set **Tutorial modality** to `audio` and click **Load Tutorial**. This downloads the Free Spoken Digit Dataset on first use (digits 0 to 9, 300 clips each).
 
 ![The Data tab with the spoken digit audio tutorial](docs/img/tutorial/data-audio.png)
 
 **Settings to know:** the app turns each clip into a spectrogram (a picture of how loud each pitch is over time) and trains an image model on it.
 
-- **Sample rate Hz (audio):** how many samples per second the app reads from each clip.
-- **Spectrogram image size** and **Mel bins:** the size and pitch detail of the spectrogram.
+- **Sample rate Hz (audio)**: how many samples per second the app reads from each clip.
+- **Spectrogram image size** and **Mel bins**: the size and pitch detail of the spectrogram.
 - **Audio augmentation:** **Audio: add noise**, **Audio: time shift**, **Audio: gain jitter**, **Audio: time masking** and **Audio: frequency masking**.
-- **Model architecture:** `fine-tune` offers pretrained image networks such as `MobileNetV3-Small` and `ResNet18`. `from_scratch` offers `TinyCNN`.
+- **Model architecture**: `fine-tune` offers pretrained image networks such as `MobileNetV3-Small` and `ResNet18`. `from_scratch` offers `TinyCNN`.
 
 **What to look at:** the Grad-CAM heatmap marks which time and pitch regions drove the prediction. On **Try Your Model**, the **Audio** sub-tab takes a new clip in **Upload audio**.
 
@@ -223,10 +223,10 @@ Upload the ZIP in **Upload Dataset** (the **Data path** fills in by itself) or p
 
 **Settings to know:**
 
-- **Forecast future values:** predicts a future value instead of a label. Use it with **Task** set to `regression`, and set **Forecast horizon** (how many steps ahead).
-- **Lag features** and **Rolling statistics window:** add recent history and moving averages as extra inputs.
-- **Sort rows by timestamp** and **Time-series missing-value strategy:** keep rows in order and fill gaps.
-- **Model architecture:** sequence models (`LSTM`, `GRU`, `TCN`, `Transformer-Tiny`), window models (`MLP-Window`, `CNN1D`) and classic models (`RandomForest`, `HistGradientBoosting`, `Ridge`).
+- **Forecast future values**: predicts a future value instead of a label. Use it with **Task** set to `regression`, and set **Forecast horizon** (how many steps ahead).
+- **Lag features** and **Rolling statistics window**: add recent history and moving averages as extra inputs.
+- **Sort rows by timestamp** and **Time-series missing-value strategy**: keep rows in order and fill gaps.
+- **Model architecture**: sequence models (`LSTM`, `GRU`, `TCN`, `Transformer-Tiny`), window models (`MLP-Window`, `CNN1D`) and classic models (`RandomForest`, `HistGradientBoosting`, `Ridge`).
 
 **What to look at:** for classification, the **Confusion Matrix**. For regression and forecasting, the **Regression diagnostics (Predicted vs Actual · Residuals)** chart shows how far predictions land from the truth.
 
@@ -242,8 +242,8 @@ Upload the ZIP in **Upload Dataset** (the **Data path** fills in by itself) or p
 
 **Settings to know:**
 
-- **Frames to sample (video):** how many evenly spaced frames the model sees per clip. More frames capture more motion but train slower.
-- **Model architecture:** `fine-tune` offers pretrained video networks (`R3D-18`, `MC3-18`, `R(2+1)D-18`). `from_scratch` offers `TinyR3D`.
+- **Frames to sample (video)**: how many evenly spaced frames the model sees per clip. More frames capture more motion but train slower.
+- **Model architecture**: `fine-tune` offers pretrained video networks (`R3D-18`, `MC3-18`, `R(2+1)D-18`). `from_scratch` offers `TinyR3D`.
 
 **What to look at:** the **Confusion Matrix** and the Grad-CAM heatmap. To find and count objects in a video (people, cars) instead of labeling the whole clip, use the [Object Detection tab](#object-detection).
 
@@ -253,12 +253,12 @@ The **Evaluate** tab fills in after each training run. The app holds back part o
 
 ![The Evaluate tab after training the Iris tutorial](docs/img/tutorial/evaluate-tab.png)
 
-- **Evaluation report:** headline metrics such as validation accuracy and loss (the training error the model tries to shrink).
-- **Classification views:** the **Confusion Matrix** (rows are true classes, columns are predicted classes, so off-diagonal cells are mistakes) and **ROC / AUC Curves** (how well the model separates each class, where an AUC of 1.0 is perfect and 0.5 is a coin flip).
-- **Explanations:** the Grad-CAM heatmap for image, audio and video models, and the SHAP chart for tabular models.
-- **Prediction diagnostics:** the regression chart for regression runs and the reconstruction-error chart for anomaly runs (higher error means a more unusual case).
-- **Sample review:** the examples the model got wrong.
-- **Clustering review:** the **t-SNE cluster visualisation** (a 2-D map of the data) for clustering runs.
+- **Evaluation report**: headline metrics such as validation accuracy and loss (the training error the model tries to shrink).
+- **Classification views**: the **Confusion Matrix** (rows are true classes, columns are predicted classes, so off-diagonal cells are mistakes) and **ROC / AUC Curves** (how well the model separates each class, where an AUC of 1.0 is perfect and 0.5 is a coin flip).
+- **Explanations**: the Grad-CAM heatmap for image, audio and video models, and the SHAP chart for tabular models.
+- **Prediction diagnostics**: the regression chart for regression runs and the reconstruction-error chart for anomaly runs (higher error means a more unusual case).
+- **Sample review**: the examples the model got wrong.
+- **Clustering review**: the **t-SNE cluster visualisation** (a 2-D map of the data) for clustering runs.
 
 ### Threshold and cost
 
@@ -301,11 +301,11 @@ Open **Export & History** to turn the bundle into something others can use.
 
 ![The Export & History tab](docs/img/tutorial/export-history.png)
 
-- **Saved bundle path:** where the latest bundle lives.
-- **Generate FastAPI Server:** writes a small web service (`main.py`) so other programs can send data and get predictions. The status box gives the commands to start it.
-- **Generate Model Card:** writes a one-page summary of what the model does, how it was trained and how well it performs.
-- **Generate Docker Bundle:** writes the files to run the service in a Docker container.
-- **Export Streamlit Dashboard:** on the **Dashboard** tab, writes a small Streamlit web app (a Python dashboard) for your bundle.
+- **Saved bundle path**: where the latest bundle lives.
+- **Generate FastAPI Server**: writes a small web service (`main.py`) so other programs can send data and get predictions. The status box gives the commands to start it.
+- **Generate Model Card**: writes a one-page summary of what the model does, how it was trained and how well it performs.
+- **Generate Docker Bundle**: writes the files to run the service in a Docker container.
+- **Export Streamlit Dashboard**: on the **Dashboard** tab, writes a small Streamlit web app (a Python dashboard) for your bundle.
 
 ### Compare runs
 
@@ -317,9 +317,9 @@ Open **Export & History** to turn the bundle into something others can use.
 
 On the **Train** tab, open **Cross-validation and search** (in Guided and Advanced mode).
 
-- **K-Fold Cross-Validation:** trains the model several times on different splits and reports the average, which is more trustworthy than one split. It works for tabular and time-series data. Click **Run Cross-Validation**.
-- **Random Hyperparameter Search:** tries random combinations of learning rate and dropout on tabular data. Click **Run Hyperparameter Search**.
-- **Model Sweep:** trains several models with the same data and ranks them in one table. Choose **Models to train and compare**, then click **Train Selected Models**.
+- **K-Fold Cross-Validation**: trains the model several times on different splits and reports the average, which is more trustworthy than one split. It works for tabular and time-series data. Click **Run Cross-Validation**.
+- **Random Hyperparameter Search**: tries random combinations of learning rate and dropout on tabular data. Click **Run Hyperparameter Search**.
+- **Model Sweep**: trains several models with the same data and ranks them in one table. Choose **Models to train and compare**, then click **Train Selected Models**.
 
 ## Other tools in the app
 
@@ -327,8 +327,8 @@ On the **Train** tab, open **Cross-validation and search** (in Guided and Advanc
 
 The **Language Model** tab uses a pretrained large language model (LLM) without training one. It needs a model server, such as Ollama or LM Studio on your computer. Set **Server URL** and **Model name**, then click **Test connection**.
 
-- **Zero-shot labeling:** labels a folder of `.txt` files with your categories. Enter **Folder of .txt files** and **Labels (comma-separated)**, then click **Label files**.
-- **Ask a document (RAG):** retrieval-augmented generation (the model answers from the passages of your document that match the question). Upload a file in **Document (.txt, .md, .pdf)**, type a **Question** and click **Ask**. Without a server you still see the retrieved passages.
+- **Zero-shot labeling**: labels a folder of `.txt` files with your categories. Enter **Folder of .txt files** and **Labels (comma-separated)**, then click **Label files**.
+- **Ask a document (RAG)**: retrieval-augmented generation (the model answers from the passages of your document that match the question). Upload a file in **Document (.txt, .md, .pdf)**, type a **Question** and click **Ask**. Without a server you still see the retrieved passages.
 
 ![The Language Model tab](docs/img/tutorial/language-model.png)
 
@@ -351,6 +351,7 @@ The **Annotation Studio** tab fixes wrong labels before you train. The **Image r
 ## Troubleshooting
 
 - **An "Error" notice appears after Load Tutorial:** a known issue can show "Value: ... is not in the list of choices" when the tutorial switches models. Close the notice and click **Preview Dataset**. The dataset and settings are already loaded.
+- **Train & Export fails after you switch tutorials:** a column choice from the previous dataset can stay behind (the error reads "... is not in the list of choices"). Reload the browser page, then load the new tutorial.
 - **Training is slow:** lower **Epochs** or **Image size**, or turn on **Use random subset for quick experiments** in **Split, Subset & Cleaning**.
 - **A control described here is missing:** check **Workspace mode**. Beginner hides the hyperparameters, the evaluation report, the export buttons and the run history.
 - **Language Model says it cannot connect:** start your model server first, then click **Test connection**.

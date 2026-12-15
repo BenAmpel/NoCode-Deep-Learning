@@ -11,9 +11,9 @@
 
 ## What to look at
 
-- **Primary Diagnostic:** the app picks the most relevant chart for your task (for example the confusion matrix for classification).
-- **Recommendations:** plain-language next steps the app suggests for this run.
-- **Training Curves:** whether the model was still improving when training stopped.
+- **Primary Diagnostic**: the app picks the most relevant chart for your task (for example the confusion matrix for classification).
+- **Recommendations**: plain-language next steps the app suggests for this run.
+- **Training Curves**: whether the model was still improving when training stopped.
 
 ## Business question
 

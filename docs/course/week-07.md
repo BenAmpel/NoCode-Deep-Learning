@@ -12,8 +12,8 @@
 
 ## What to look at
 
-- **Regression diagnostics (Predicted vs Actual · Residuals):** points near the diagonal are accurate forecasts. Patterns in the residuals mean the model misses something, such as a weekly cycle.
-- **Window size:** a longer window gives more history but fewer training examples.
+- **Regression diagnostics (Predicted vs Actual · Residuals)**: points near the diagonal are accurate forecasts. Patterns in the residuals mean the model misses something, such as a weekly cycle.
+- **Window size (timeseries)**: a longer window gives more history but fewer training examples.
 
 ## Business question
 
