@@ -235,11 +235,7 @@ def run_tour(page, shots: Shooter) -> None:
         shots.shoot(page, name, main)
 
     # The Iris tutorial carries the rest of the tour: it trains in seconds on a
-    # CPU. Start from a fresh page so no column choice from an earlier
-    # tutorial is left in a dropdown.
-    page.reload(wait_until="domcontentloaded")
-    page.get_by_role("tab", name="🗂 Data").wait_for(timeout=120000)
-    page.wait_for_timeout(1500)
+    # CPU.
     print("Loading the tabular tutorial", flush=True)
     load_tutorial(page, "tabular")
     shots.shoot(page, "tutorial-loaded", tutorial_card)

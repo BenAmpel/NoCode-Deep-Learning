@@ -13,7 +13,6 @@ from models.registry import get_compatible_tasks, get_models, get_modes, is_vit
 from ui.helpers import (
     CLASSIFICATION_METRIC_OPTIONS,
     REGRESSION_METRIC_OPTIONS,
-    TASKS,
     _BUILTIN_AUDIO_TUTORIAL_PATH,
     _BUILTIN_IMAGE_TUTORIAL_PATH,
     _BUILTIN_TABULAR_TUTORIAL_PATH,
@@ -129,10 +128,13 @@ def _get_dataset_validation(dpath, mod, lcol, subset_enabled=False, subset_perce
 def _column_choice_updates(dpath, mod, current_label, current_text, current_features, current_time):
     structured_modalities = {"graph", "tabular", "text", "timeseries"}
     if mod not in structured_modalities:
+        # Feature columns is a strict dropdown: a value outside its choices
+        # makes Gradio reject every later event that reads it (for example
+        # Train & Export after switching from a time-series tutorial).
         return (
             gr.update(choices=[], value=current_label or "label"),
             gr.update(choices=[], value=current_text or "text"),
-            gr.update(choices=[], value=current_features or []),
+            gr.update(choices=[], value=[]),
             gr.update(choices=[], value=current_time or ""),
         )
 
@@ -145,7 +147,7 @@ def _column_choice_updates(dpath, mod, current_label, current_text, current_feat
         return (
             gr.update(choices=[], value=current_label or "label"),
             gr.update(choices=[], value=current_text or "text"),
-            gr.update(choices=[], value=current_features or []),
+            gr.update(choices=[], value=[]),
             gr.update(choices=[], value=current_time or ""),
         )
 
@@ -172,9 +174,11 @@ def _column_choice_updates(dpath, mod, current_label, current_text, current_feat
     if mod == "graph":
         blocked_feature_cols.add("node_id")
     allowed_feature_choices = [c for c in choices if c not in blocked_feature_cols]
-    if current_features:
-        feature_value = [col for col in current_features if col in allowed_feature_choices]
+    kept_features = [col for col in (current_features or []) if col in allowed_feature_choices]
+    if kept_features:
+        feature_value = kept_features
     else:
+        # Nothing selected, or a selection from another dataset: suggest anew.
         suggested_feature_cols = suggestions.get("feature_cols", []) or []
         feature_value = [col for col in suggested_feature_cols if col in allowed_feature_choices]
     if mod == "timeseries":
@@ -198,6 +202,10 @@ def update_task_choices(mod):
     if mod in ("tabular", "timeseries") and "regression" not in choices:
         choices = choices + ["regression"]
     return gr.update(choices=choices, value=choices[0] if choices else None)
+
+
+def update_model_and_task_choices(mod, mode):
+    return update_model_choices(mod, mode), update_task_choices(mod)
 
 
 def update_training_mode(mod, current_mode):
@@ -363,18 +371,31 @@ def load_builtin_walkthrough(tutorial_modality: str):
     }
 
     cfg = _CONFIGS[mod]
-    return (mod, *cfg, _tutorial_markdown(mod, loaded=True))
+    data_path, mode = cfg[0], cfg[4]
+    # Set the model, task and column dropdowns in this same response, so the
+    # .then() steps after Load Tutorial read the new tutorial's values. The
+    # .change listeners this response fires are another matter: a textbox can
+    # fire before a dropdown has taken its new value, whatever the order of
+    # the outputs, so those listeners use .then() or tolerant selectors
+    # (see register()).
+    model_update, task_update = apply_builtin_walkthrough_model(mod, mode)
+    column_updates = _column_choice_updates(data_path, mod, None, None, None, None)
+    return (model_update, task_update, *column_updates, mod, *cfg, _tutorial_markdown(mod, loaded=True))
 
 
 def apply_builtin_walkthrough_model(mod, mode):
-    model_choices = get_models(mod, mode)
-    chosen_model = "TinyCNN" if "TinyCNN" in model_choices else (model_choices[0] if model_choices else None)
-    task_choices = get_compatible_tasks(mod) if chosen_model else TASKS
-    chosen_task = "classification" if "classification" in task_choices else (task_choices[0] if task_choices else None)
-    return (
-        gr.update(choices=model_choices, value=chosen_model),
-        gr.update(choices=task_choices, value=chosen_task),
-    )
+    # Use the same choices and first pick as update_model_choices and
+    # update_task_choices, so the modality/training_mode cascade that follows
+    # a tutorial load leaves these values alone.
+    model_update = update_model_choices(mod, mode)
+    task_update = update_task_choices(mod)
+    model_choices = model_update["choices"]
+    task_choices = task_update["choices"]
+    if "TinyCNN" in model_choices:
+        model_update["value"] = "TinyCNN"
+    if "classification" in task_choices:
+        task_update["value"] = "classification"
+    return model_update, task_update
 
 
 def update_evaluate_visibility(task_name, model_choice):
@@ -734,19 +755,24 @@ def register(c: Components) -> None:
         [c.data_path, c.modality, c.label_col, c.text_col, c.feature_cols, c.time_col],
         [c.label_col, c.text_col, c.feature_cols, c.time_col],
     )
-    c.modality.change(update_model_choices, [c.modality, c.training_mode], c.model_name)
-    c.modality.change(update_task_choices, c.modality, c.task)
-    c.modality.change(
+    # Handlers that read model_name or task run after their choices change
+    # (.then), not beside it: an event sent with the old model, then checked
+    # against the new choices, fails with "Value ... is not in the list of
+    # choices".
+    modality_models = c.modality.change(
+        update_model_and_task_choices, [c.modality, c.training_mode], [c.model_name, c.task],
+    )
+    modality_models.then(
         update_cv_significance_choices,
         [c.modality, c.training_mode, c.model_name, c.task],
         [c.cv_significance_models, c.cv_significance_metric],
     )
-    c.modality.change(
+    modality_models.then(
         update_model_sweep_controls,
         [c.modality, c.training_mode, c.model_name, c.task],
         [c.sweep_models, c.sweep_metrics, c.sweep_sort_metric],
     )
-    c.modality.change(
+    modality_models.then(
         update_image_size_guidance,
         [c.modality, c.model_name, c.image_size],
         [c.image_size, c.image_size_hint],
@@ -760,18 +786,18 @@ def register(c: Components) -> None:
             c.audio_aug_noise, c.audio_aug_shift, c.audio_aug_gain, c.audio_aug_time_mask, c.audio_aug_freq_mask,
         ],
     )
-    c.modality.change(
+    modality_models.then(
         _why_this_matters_markdown,
         [c.project_mode, c.modality, c.model_name, c.task, c.recommendation_state],
         c.why_box,
     )
-    c.training_mode.change(update_model_choices, [c.modality, c.training_mode], c.model_name)
-    c.training_mode.change(
+    mode_models = c.training_mode.change(update_model_choices, [c.modality, c.training_mode], c.model_name)
+    mode_models.then(
         update_cv_significance_choices,
         [c.modality, c.training_mode, c.model_name, c.task],
         [c.cv_significance_models, c.cv_significance_metric],
     )
-    c.training_mode.change(
+    mode_models.then(
         update_model_sweep_controls,
         [c.modality, c.training_mode, c.model_name, c.task],
         [c.sweep_models, c.sweep_metrics, c.sweep_sort_metric],
@@ -912,17 +938,20 @@ def register(c: Components) -> None:
         inputs=[c.data_upload, c.modality, c.label_col, c.text_col, c.feature_cols, c.time_col],
         outputs=[c.data_path, c.label_col, c.text_col, c.feature_cols, c.time_col],
     )
-    c.data_path.change(
+    # Listeners that read model_name or task follow a .then(): Load Tutorial
+    # sets data_path, label_col and bundle_name together with the model, and
+    # a textbox can fire .change before the model dropdown takes its new
+    # value. The old model then fails Gradio's check against the new choices.
+    data_path_columns = c.data_path.change(
         _column_choice_updates,
         inputs=[c.data_path, c.modality, c.label_col, c.text_col, c.feature_cols, c.time_col],
         outputs=[c.label_col, c.text_col, c.feature_cols, c.time_col],
     )
-    c.data_path.change(
+    data_path_columns.then(
         suggest_bundle_name,
         inputs=[c.data_path, c.modality, c.model_name, c.task, c.bundle_name],
         outputs=c.bundle_name,
-    )
-    c.data_path.change(
+    ).then(
         update_workspace_cockpit,
         inputs=[c.data_path, c.modality, c.label_col, c.model_name, c.task, c.bundle_name, c.bundle_out],
         outputs=[c.workspace_snapshot, c.next_step_box],
@@ -931,8 +960,7 @@ def register(c: Components) -> None:
         _column_choice_updates,
         inputs=[c.data_path, c.modality, c.label_col, c.text_col, c.feature_cols, c.time_col],
         outputs=[c.label_col, c.text_col, c.feature_cols, c.time_col],
-    )
-    c.label_col.change(
+    ).then(
         update_workspace_cockpit,
         inputs=[c.data_path, c.modality, c.label_col, c.model_name, c.task, c.bundle_name, c.bundle_out],
         outputs=[c.workspace_snapshot, c.next_step_box],
@@ -951,8 +979,7 @@ def register(c: Components) -> None:
         suggest_bundle_name,
         inputs=[c.data_path, c.modality, c.model_name, c.task, c.bundle_name],
         outputs=c.bundle_name,
-    )
-    c.model_name.change(
+    ).then(
         update_workspace_cockpit,
         inputs=[c.data_path, c.modality, c.label_col, c.model_name, c.task, c.bundle_name, c.bundle_out],
         outputs=[c.workspace_snapshot, c.next_step_box],
@@ -961,16 +988,19 @@ def register(c: Components) -> None:
         suggest_bundle_name,
         inputs=[c.data_path, c.modality, c.model_name, c.task, c.bundle_name],
         outputs=c.bundle_name,
-    )
-    c.task.change(
+    ).then(
         update_workspace_cockpit,
         inputs=[c.data_path, c.modality, c.label_col, c.model_name, c.task, c.bundle_name, c.bundle_out],
         outputs=[c.workspace_snapshot, c.next_step_box],
     )
-    c.bundle_name.change(
+    # .input, not .change: every programmatic write of bundle_name above is
+    # followed by its own cockpit refresh. always_last, as .change has by
+    # default: .input defaults to "once", which drops the last keystroke.
+    c.bundle_name.input(
         update_workspace_cockpit,
         inputs=[c.data_path, c.modality, c.label_col, c.model_name, c.task, c.bundle_name, c.bundle_out],
         outputs=[c.workspace_snapshot, c.next_step_box],
+        trigger_mode="always_last",
     )
 
     preview_event = c.preview_btn.click(preview_dataset,
@@ -1003,8 +1033,7 @@ def register(c: Components) -> None:
         suggest_bundle_name,
         inputs=[c.data_path, c.modality, c.model_name, c.task, c.bundle_name],
         outputs=c.bundle_name,
-    )
-    preview_event.then(
+    ).then(
         update_workspace_cockpit,
         inputs=[c.data_path, c.modality, c.label_col, c.model_name, c.task, c.bundle_name, c.bundle_out],
         outputs=[c.workspace_snapshot, c.next_step_box],
@@ -1029,6 +1058,12 @@ def register(c: Components) -> None:
         load_builtin_walkthrough,
         inputs=[c.tutorial_modality_dropdown],
         outputs=[
+            c.model_name,
+            c.task,
+            c.label_col,
+            c.text_col,
+            c.feature_cols,
+            c.time_col,
             c.modality,
             c.data_path,
             c.image_size,
@@ -1045,11 +1080,6 @@ def register(c: Components) -> None:
             c.bundle_name,
             c.tutorial_box,
         ],
-    )
-    tutorial_event.then(
-        apply_builtin_walkthrough_model,
-        inputs=[c.modality, c.training_mode],
-        outputs=[c.model_name, c.task],
     )
     tutorial_event.then(
         preview_dataset,
