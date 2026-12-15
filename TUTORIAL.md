@@ -350,8 +350,6 @@ The **Annotation Studio** tab fixes wrong labels before you train. The **Image r
 
 ## Troubleshooting
 
-- **An "Error" notice appears after Load Tutorial:** a known issue can show "Value: ... is not in the list of choices" when the tutorial switches models. Close the notice and click **Preview Dataset**. The dataset and settings are already loaded.
-- **Train & Export fails after you switch tutorials:** a column choice from the previous dataset can stay behind (the error reads "... is not in the list of choices"). Reload the browser page, then load the new tutorial.
 - **Training is slow:** lower **Epochs** or **Image size**, or turn on **Use random subset for quick experiments** in **Split, Subset & Cleaning**.
 - **A control described here is missing:** check **Workspace mode**. Beginner hides the hyperparameters, the evaluation report, the export buttons and the run history.
 - **Language Model says it cannot connect:** start your model server first, then click **Test connection**.

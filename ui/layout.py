@@ -198,6 +198,12 @@ def build_layout() -> tuple[gr.Blocks, Components]:
                                     multiselect=True,
                                     label="Feature columns",
                                     info=tip("feature_cols"),
+                                    # Like the other column selectors: a column
+                                    # left from the previous dataset must not
+                                    # make Gradio reject the events that read
+                                    # it. _column_choice_updates drops it, and
+                                    # the loaders skip columns the data lacks.
+                                    allow_custom_value=True,
                                     visible=False,
                                 )
                                 time_col    = gr.Dropdown(
