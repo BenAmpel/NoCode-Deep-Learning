@@ -14,6 +14,8 @@ import dataclasses
 from dataclasses import dataclass
 from typing import Any, Mapping
 
+from data_pipeline.io_utils import clean_path_text
+
 
 @dataclass(frozen=True)
 class RunConfig:
@@ -94,6 +96,10 @@ class RunConfig:
     checkpoint_every: Any
     # Export
     bundle_name: str
+
+    def __post_init__(self) -> None:
+        # Frozen dataclass: this is the one place a field is adjusted.
+        object.__setattr__(self, "data_path", clean_path_text(self.data_path))
 
     @classmethod
     def from_component_values(

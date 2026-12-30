@@ -10,7 +10,7 @@ from typing import Any
 
 import gradio as gr
 
-from models.registry import get_models, get_compatible_tasks
+from models.registry import REGISTRY, TASK_MODALITY_SUPPORT, get_models, get_compatible_tasks
 from ui.project_state import load_project_state
 from ui.tooltips import TOOLTIPS
 
@@ -751,9 +751,18 @@ def _slug_part(value: str) -> str:
     return cleaned or "project"
 
 
+def _is_suggested_bundle_name(name: str) -> bool:
+    """Whether suggest_bundle_name could have written this name (source_model_task)."""
+    models = {_slug_part(m) for modes in REGISTRY.values() for group in modes.values() for m in group}
+    tasks = {_slug_part(t) for t in TASK_MODALITY_SUPPORT}
+    return any(name.endswith(f"_{model}_{task}") for model in models for task in tasks)
+
+
 def suggest_bundle_name(dpath: str, mod: str, model: str, task: str, current_name: str) -> str:
     current = (current_name or "").strip()
-    if current and current not in {"my_model", "project"}:
+    # A name suggested earlier (for example for the image model the app starts
+    # with) follows the new data and model. A name the user typed stays.
+    if current and current not in {"my_model", "project"} and not _is_suggested_bundle_name(current):
         return current
 
     source = ""
