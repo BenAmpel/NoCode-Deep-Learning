@@ -33,7 +33,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and 
 - A data path or a batch folder path with quotation marks around it now works, as pasted from **Copy as path** in Windows. Tables used to load with no feature columns and no message.
 
 ### Security
-- Pillow 13.0.0 and Gradio 6.32.0, which close known vulnerabilities.
+- Pillow 13.0.0, Gradio 6.32.0 and transformers 5.25.0, which close known vulnerabilities.
 
 ## [2.0.0] - 2026-10-15
 
