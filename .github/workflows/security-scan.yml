@@ -45,6 +45,12 @@ jobs:
       # - app.py binds to 127.0.0.1 with share=False, so only the local user
       #   can send input.
       # - Remove these four flags once orjson ships a fixed release.
+      #
+      # Ignored until Pillow ships a fix (added 2026-12-29).
+      # - CVE-2026-137940: a crash in ImageMath's integer divide and modulo.
+      #   13.0.0 is the latest Pillow and is affected.
+      # - Neither the app nor any package it installs imports ImageMath.
+      # - Remove the flag once Pillow ships a fixed release.
       - name: Dependency vulnerability audit
         id: pip_audit
         shell: bash
@@ -54,6 +60,7 @@ jobs:
             --ignore-vuln PYSEC-2026-4404 \
             --ignore-vuln PYSEC-2026-4405 \
             --ignore-vuln PYSEC-2026-4406 \
+            --ignore-vuln CVE-2026-137940 \
             | tee pip-audit.txt
 
       # The static scans still run (and still report) if the audit failed.

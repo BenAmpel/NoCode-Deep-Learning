@@ -4,6 +4,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
+from data_pipeline.io_utils import clean_path_text
 from ui.helpers import _OUTPUTS_ROOT, _suggest_tabular_example, _suggest_timeseries_example
 from ui.layout import Components
 
@@ -193,7 +194,8 @@ def _batch_csv_columns(csv_file, bundle_path):
 
 
 def _batch_predict_folder(bundle_path: str, folder_path: str, mod: str):
-    folder = Path(folder_path.strip()) if folder_path else None
+    folder_path = clean_path_text(folder_path)
+    folder = Path(folder_path) if folder_path else None
     if not folder or not folder.is_dir():
         return None, f"⚠️ Folder not found: `{folder_path}`"
 

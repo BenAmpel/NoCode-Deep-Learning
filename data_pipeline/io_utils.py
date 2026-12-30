@@ -11,6 +11,18 @@ MAX_ZIP_FILES = 200_000
 MAX_ZIP_RATIO = 500  # uncompressed / compressed, per file; zip bombs reach 1000s
 
 
+def clean_path_text(text: object) -> str:
+    """A pasted path without the spaces and the pair of quotes around it.
+
+    "Copy as path" in Windows puts double quotes around the path. Quotes are
+    removed only as a pair, so a name that ends in an apostrophe is kept.
+    """
+    path = str(text or "").strip()
+    if len(path) >= 2 and path[0] == path[-1] and path[0] in "\"'":
+        path = path[1:-1].strip()
+    return path
+
+
 def safe_extract_zip(zip_path: str | Path, dest: str | Path, *,
                      max_total_bytes: int = MAX_ZIP_TOTAL_BYTES,
                      max_files: int = MAX_ZIP_FILES) -> None:

@@ -32,6 +32,7 @@ from ui.helpers import (
     _workspace_status_markdown,
     suggest_bundle_name,
 )
+from data_pipeline.io_utils import clean_path_text
 from ui.layout import Components
 from ui.project_state import load_project_state, save_project_state
 
@@ -125,6 +126,12 @@ def _get_dataset_validation(dpath, mod, lcol, subset_enabled=False, subset_perce
     return _validate_dataset_cached(_path_signature(dpath), mod, lcol, bool(subset_enabled), float(subset_percent), int(subset_seed))
 
 
+def _unquote_data_path(dpath):
+    """Rewrite a pasted path that has quotes around it (Windows "Copy as path")."""
+    cleaned = clean_path_text(dpath)
+    return cleaned if cleaned != (dpath or "").strip() else gr.skip()
+
+
 def _column_choice_updates(dpath, mod, current_label, current_text, current_features, current_time):
     structured_modalities = {"graph", "tabular", "text", "timeseries"}
     if mod not in structured_modalities:
@@ -170,7 +177,11 @@ def _column_choice_updates(dpath, mod, current_label, current_text, current_feat
     if not time_value:
         time_value = datetime_cols[0] if datetime_cols else ""
 
-    blocked_feature_cols = {label_value, time_value, text_value}
+    blocked_feature_cols = {label_value, time_value}
+    if mod == "text":
+        # Other modalities have no text column, but text_value still falls back
+        # to the first column, which must stay available as a feature.
+        blocked_feature_cols.add(text_value)
     if mod == "graph":
         blocked_feature_cols.add("node_id")
     allowed_feature_choices = [c for c in choices if c not in blocked_feature_cols]
@@ -942,6 +953,7 @@ def register(c: Components) -> None:
     # sets data_path, label_col and bundle_name together with the model, and
     # a textbox can fire .change before the model dropdown takes its new
     # value. The old model then fails Gradio's check against the new choices.
+    c.data_path.change(_unquote_data_path, inputs=c.data_path, outputs=c.data_path)
     data_path_columns = c.data_path.change(
         _column_choice_updates,
         inputs=[c.data_path, c.modality, c.label_col, c.text_col, c.feature_cols, c.time_col],

@@ -8,13 +8,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and 
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-30
+
 ### Added
 - **Batch prediction for tabular models.** In Try Your Model → Batch, load a tabular bundle, upload a CSV and pick an ID column. Every row is scored with the bundle's saved preprocessing (scaling, one-hot categories, blank cells as in training), and the results CSV (`batch_predictions_*.csv`) copies every column the model does not use (IDs, labels) unchanged, with the chosen ID first, plus `prediction`, `confidence`, `confidence_score` and one numeric `prob_<class>` column per class (classification) or the predicted value (regression). Tabular Autoencoder bundles write a per-row `anomaly_score` instead. A CSV missing a feature column is refused with the column names; unseen category values and non-numeric cells are scored and listed in the status.
 - **Run record in every exported bundle.** Each bundle now includes `RUN_RECORD.md` and `run_record.json`. Together they record what was trained and on what: the dataset's name and SHA-256 fingerprint, how the data were split (method, seed, sizes), the model and parameter count, every setting, the training seed, epochs run and early stopping, the per-epoch history, the metrics and the split they were computed on, the device, and the Python and library versions. `RUN_RECORD.md` opens with a methods paragraph you can adapt for a report or paper. It also notes that metrics come from the validation split (there is no separate test set) and that GPU runs may not repeat bit for bit. Absolute paths are left out, so the record can be shared. If writing the record fails, the export still finishes and the log says why.
+- **Decision threshold with costs.** Enter what a correct catch and a false alarm are worth, see the cost at every threshold, and set the best one.
+- **Fairness check.** Compare actual and predicted positive rates across the groups of any column, on the validation split.
+- **Ranking in batch prediction.** Rank rows within a group, keep the top k, and see the time per file.
+- **Nested JSON import.** API-style JSON (records inside wrappers, date-keyed values) loads as a flat table.
+- **Language Model tab.** Label a folder of text and ask questions about documents with a model server you choose, such as Ollama or LM Studio. The API key stays in the browser session and is never saved or logged. Not tested with a real server yet.
+- **Student tutorial** and weekly course pages in the documentation.
 
 ### Changed
+- The first launch installs its packages with a bundled copy of uv, which is faster than pip. If uv cannot finish, the app falls back to pip.
 - Batch prediction results now include `confidence_score`, the confidence as a number from 0 to 1, next to the existing `confidence` text (for example `87.3%`), which is unchanged.
 - Save CSV writes the full batch results; the on-screen table shows the first 500 rows.
+- A suggested bundle name follows the dataset and model you choose. It used to keep the name of the image model the app starts with, so a table's bundle could be called `image_mobilenetv3_small_classification`. A name you type is never changed.
+
+### Fixed
+- **Load Tutorial** no longer shows "not in the list of choices" errors after switching tutorials.
+- A one-line JSON array loads as a table. It used to load as a single row.
+- The first column of a table can now be used as a feature. It was left out of **Feature columns** for every table and time series. An ID in the first column is listed but not selected. If your table starts with a real feature, it is now selected by default, so scores can differ from 2.0.0.
+- A data path or a batch folder path with quotation marks around it now works, as pasted from **Copy as path** in Windows. Tables used to load with no feature columns and no message.
+
+### Security
+- Pillow 13.0.0, Gradio 6.32.0 and transformers 5.25.0, which close known vulnerabilities.
 
 ## [2.0.0] - 2026-10-15
 
