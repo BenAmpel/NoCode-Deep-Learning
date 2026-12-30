@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and 
 
 ## [Unreleased]
 
-## [2.1.0] - UNRELEASED
+## [2.1.0] - 2026-12-30
 
 ### Added
 - **Batch prediction for tabular models.** In Try Your Model → Batch, load a tabular bundle, upload a CSV and pick an ID column. Every row is scored with the bundle's saved preprocessing (scaling, one-hot categories, blank cells as in training), and the results CSV (`batch_predictions_*.csv`) copies every column the model does not use (IDs, labels) unchanged, with the chosen ID first, plus `prediction`, `confidence`, `confidence_score` and one numeric `prob_<class>` column per class (classification) or the predicted value (regression). Tabular Autoencoder bundles write a per-row `anomaly_score` instead. A CSV missing a feature column is refused with the column names; unseen category values and non-numeric cells are scored and listed in the status.
