@@ -4,6 +4,8 @@ Welcome to the documentation for **NoCode Deep Learning Studio**, a local-first 
 
 ## Contents
 
+- [Student tutorial](tutorial.md): install the app, train a first model and work through each data type
+- [CIS 4730 course guide](course/index.md): one page per week of the course
 - [Installation](installation.md) — desktop installers, developer setup, system requirements
 - [Quickstart & Tutorials](tutorials.md) — your first model in 10 minutes, built-in datasets
 - [Architecture & Packaging](architecture.md) — how the app is built and distributed
@@ -31,4 +33,4 @@ Image · Tabular · Text · Audio · Time Series · Video · Object Detection
 - [GitHub repository](https://github.com/BenAmpel/NoCode-Deep-Learning)
 - [Releases & installers](https://github.com/BenAmpel/NoCode-Deep-Learning/releases)
 - [Bug reports](https://github.com/BenAmpel/NoCode-Deep-Learning/issues/new/choose)
-- [Contributing guide](../CONTRIBUTING.md)
+- [Contributing guide](https://github.com/BenAmpel/NoCode-Deep-Learning/blob/main/CONTRIBUTING.md)

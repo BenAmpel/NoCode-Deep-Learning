@@ -11,7 +11,7 @@ env:
 
 jobs:
   build-and-test:
-    runs-on: macos-latest
+    runs-on: macos-15  # pinned like tests.yml; macos-latest jobs kept timing out in the queue
 
     steps:
       - name: Check out repository
@@ -123,7 +123,7 @@ jobs:
     # The opt-in native launcher (build_macos_installer.py --rust-launcher):
     # it must set up its own Python with the bundled uv, with no python.org
     # install and no admin prompt, then run the same first launch.
-    runs-on: macos-latest
+    runs-on: macos-15  # pinned like tests.yml; macos-latest jobs kept timing out in the queue
 
     steps:
       - name: Check out repository

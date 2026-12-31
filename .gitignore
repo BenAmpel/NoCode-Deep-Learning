@@ -40,3 +40,6 @@ JOSS_Manuscript/
 JMLR_Manuscript/
 ACM_SIGCSE_Template/
 IEEE_Software_Template/
+
+# MkDocs build output
+site/

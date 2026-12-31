@@ -1,0 +1,5 @@
+# Docs site (MkDocs) and the tutorial screenshot job.
+mkdocs==1.6.1
+mkdocs-material==9.8.2
+# Pinned so a new Chromium does not re-render every screenshot.
+playwright==1.66.0

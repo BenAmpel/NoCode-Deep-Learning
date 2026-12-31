@@ -6,8 +6,8 @@ Download the latest installer from the [Releases page](https://github.com/BenAmp
 
 | Platform | File | Size | Notes |
 |---|---|---|---|
-| macOS (Intel + Apple Silicon) | `NoCode-DL-x.x.x.pkg` | ~800 KB | Signed & notarised; Gatekeeper-compatible |
-| Windows (x64 + ARM64) | `NoCode-DL-Setup-x.x.x.exe` | ~2.3 MB | Detects architecture automatically |
+| macOS 14+ (Apple silicon only) | `NoCode-DL-x.x.x.dmg` | ~16 MB | Signed & notarised; Gatekeeper-compatible |
+| Windows 10+ (x64) | `NoCode-DL-Setup-x.x.x.exe` | ~12 MB | Windows on ARM is not tested |
 
 ### First launch
 
@@ -15,10 +15,10 @@ On first launch the app downloads **Python 3.12** and installs all runtime depen
 
 ### macOS — Gatekeeper
 
-If macOS warns that the package is from an "unidentified developer", right-click the `.pkg` and choose **Open**, then confirm. Alternatively, run:
+If macOS warns that the app is from an "unidentified developer", right-click the app and choose **Open**, then confirm. Alternatively, run:
 
 ```bash
-xattr -d com.apple.quarantine NoCode-DL-x.x.x.pkg
+xattr -d com.apple.quarantine NoCode-DL-x.x.x.dmg
 ```
 
 ### Windows — SmartScreen
@@ -32,7 +32,7 @@ Click **More info → Run anyway** if Windows SmartScreen prompts you. The insta
 ### Requirements
 
 - Python 3.12
-- macOS 12+ or Windows 10+
+- macOS 14+ on Apple silicon, or Windows 10+ (x64)
 - (Optional) NVIDIA GPU with CUDA, or Apple Silicon for MPS acceleration
 
 ### Steps

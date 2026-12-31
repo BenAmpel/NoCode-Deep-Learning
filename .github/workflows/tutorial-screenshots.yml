@@ -1,0 +1,84 @@
+name: Tutorial screenshots
+
+# Retakes the screenshots in docs/img/tutorial/ from the running app when the
+# UI changes on main, every Monday, or by hand. Changed pictures go to the
+# bot/tutorial-screenshots branch as a pull request. It never pushes to main.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ui/**"
+      - "app.py"
+      - "styles/**"
+      - "scripts/capture_tutorial_screenshots.py"
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  GRADIO_ANALYTICS_ENABLED: "False"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tutorial-screenshots
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    name: Capture and open PR
+    # macOS matches the machine the committed pictures were taken on, so font
+    # rendering does not turn every picture into a diff.
+    runs-on: macos-15
+    timeout-minutes: 75
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-docs.txt
+
+      - name: Install app and Playwright
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r requirements-docs.txt \
+            --extra-index-url https://download.pytorch.org/whl/cpu
+          python -m playwright install chromium
+
+      - name: Capture screenshots
+        run: python scripts/capture_tutorial_screenshots.py
+
+      - name: Upload app log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-app-log
+          path: outputs/screenshot_app.log
+          retention-days: 14
+
+      - name: Open or update pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          # A personal access token lets CI run on the bot PR. Without one the
+          # PR still opens, but GitHub does not run checks on it.
+          token: ${{ secrets.SCREENSHOTS_PR_TOKEN || github.token }}
+          branch: bot/tutorial-screenshots
+          add-paths: docs/img/tutorial/*.png
+          commit-message: Update tutorial screenshots
+          title: Update tutorial screenshots
+          body: |
+            The tutorial screenshot job retook the pictures in `docs/img/tutorial/` from the current app.
+            Check that each picture still matches the text in `TUTORIAL.md` before merging.
+          delete-branch: true

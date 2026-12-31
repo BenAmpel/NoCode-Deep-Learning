@@ -1,3 +1,4 @@
+import os
 import importlib.util
 import sys
 from pathlib import Path
@@ -253,7 +254,9 @@ def test_rust_launcher_builds_the_locked_crate_into_the_app(tmp_path, monkeypatc
                       "--manifest-path", str(crate / "Cargo.toml")]]
     exe = tmp_path / builder.APP_NAME
     assert exe.read_bytes() == b"\xcf\xfa\xed\xfe"
-    assert exe.stat().st_mode & 0o111
+    # Windows file systems have no executable bit, so check it only elsewhere.
+    if os.name != "nt":
+        assert exe.stat().st_mode & 0o111
 
 
 def test_rust_launcher_crate_is_committed_with_its_lockfile():

@@ -254,3 +254,81 @@ def test_sweep_button_yields_one_value_per_output():
     updates = list(bf.fn(values))
     assert updates and all(len(u) == len(bf.outputs) for u in updates)
     assert "at least two models" in updates[0][0]
+
+
+# ── event ordering around dropdowns whose choices change ─────────────────────
+#
+# The browser sends a dropdown's value when it dispatches an event, but Gradio
+# checks that value against the session's choices when the event runs. When
+# one listener swaps a dropdown's choices and a sibling listener of the same
+# trigger reads that dropdown, the sibling can arrive with the old value and
+# fail ("Value: X is not in the list of choices"). Such readers must follow the
+# writer with .then().
+
+def _choice_reader_clashes(comp) -> list[str]:
+    groups: dict = {}
+    for bf in EVENTS:
+        for target_id, event in bf.targets:
+            if event in {"then", "load"}:
+                continue
+            groups.setdefault((target_id, event), []).append(bf)
+    clashes = []
+    for (target_id, event), bfs in groups.items():
+        writers = [bf for bf in bfs if comp in bf.outputs]
+        readers = [bf for bf in bfs if comp in bf.inputs and comp not in bf.outputs]
+        if writers and readers:
+            clashes.append(f"{target_id}.{event}: {[_event_id(r) for r in readers]}")
+    return clashes
+
+
+@pytest.mark.parametrize("name", ["model_name", "task"])
+def test_choice_readers_follow_the_choice_update(name):
+    assert _choice_reader_clashes(app.c[name]) == []
+
+
+def test_tutorial_click_sets_model_task_and_columns_itself():
+    # Load Tutorial sets these in its own response, so the .then() steps that
+    # follow it (preview, recommendations, cockpit) read the new values.
+    bf = _event_for("load_builtin_walkthrough")
+    for name in ("modality", "data_path", "training_mode", "bundle_name", "model_name", "task",
+                 "label_col", "text_col", "feature_cols", "time_col"):
+        assert app.c[name] in bf.outputs, name
+    assert not any(_unwrap(b.fn).__name__ == "apply_builtin_walkthrough_model" for b in EVENTS)
+
+
+def test_tutorial_triggered_listeners_do_not_read_model_or_task_directly():
+    # After Load Tutorial the browser fires .change on each field it set, and a
+    # textbox can fire before the model dropdown has taken its new value. A
+    # listener that reads model_name or task there must sit behind .then().
+    tutorial = _event_for("load_builtin_walkthrough")
+    watched = {app.c.model_name._id, app.c.task._id}
+    offenders = []
+    for comp in tutorial.outputs:
+        if comp._id in watched:
+            continue
+        for bf in EVENTS:
+            if (comp._id, "change") not in bf.targets:
+                continue
+            if watched & {i._id for i in bf.inputs}:
+                offenders.append(f"{comp.label}.change -> {_event_id(bf)}")
+    assert offenders == []
+
+
+def test_column_selectors_accept_a_stale_value():
+    # Load Tutorial sets text_col and the other column fields together, and
+    # their .change listeners read the rest. A strict selector would reject a
+    # column left over from the previous dataset before it is replaced.
+    for name in ("label_col", "text_col", "feature_cols", "time_col"):
+        assert app.c[name].allow_custom_value, name
+
+
+def test_typed_bundle_name_refreshes_the_cockpit_after_the_last_keystroke():
+    bf = _event_for_target(app.c.bundle_name, "input")
+    assert _unwrap(bf.fn).__name__ == "update_workspace_cockpit"
+    assert bf.trigger_mode == "always_last"
+
+
+def _event_for_target(comp, event: str):
+    matches = [bf for bf in EVENTS if (comp._id, event) in bf.targets]
+    assert len(matches) == 1, f"expected one {event} listener, found {len(matches)}"
+    return matches[0]

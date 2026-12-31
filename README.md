@@ -16,7 +16,7 @@
 [![PyTorch 2.14](https://img.shields.io/badge/PyTorch-2.14-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-☕-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/bampel)
 
-[Download](https://github.com/BenAmpel/NoCode-Deep-Learning/releases/latest) · [Quickstart](#quickstart) · [Documentation](docs/index.md) · [Contributing](CONTRIBUTING.md)
+[Download](https://github.com/BenAmpel/NoCode-Deep-Learning/releases/latest) · [Student tutorial](TUTORIAL.md) · [Quickstart](#quickstart) · [Documentation](https://benampel.github.io/NoCode-Deep-Learning/) · [Contributing](CONTRIBUTING.md)
 
 <img src="https://raw.githubusercontent.com/BenAmpel/NoCode-Deep-Learning/main/assets/screenshot-hero.png" alt="NoCode Deep Learning Studio hero" width="88%"/>
 
@@ -52,7 +52,7 @@ Download the latest installer from the [Releases page](https://github.com/BenAmp
 
 | Platform | Package | Notes |
 |---|---|---|
-| macOS | `NoCode-DL-x.x.x.pkg` | Signed and notarized |
+| macOS 14+ (Apple silicon only) | `NoCode-DL-x.x.x.dmg` | Signed and notarized |
 | Windows | `NoCode-DL-Setup-x.x.x.exe` | Built and tested in native Windows CI |
 
 On first launch, the app downloads Python 3.12 and installs its runtime dependencies.
@@ -140,6 +140,9 @@ More detail:
 
 ## Documentation
 
+- [Student tutorial](TUTORIAL.md): install the app, train a first model and work through each data type
+- [CIS 4730 course guide](docs/course/index.md): one page per week of the course
+- [Docs site](https://benampel.github.io/NoCode-Deep-Learning/): everything below as a website
 - [Overview](docs/index.md)
 - [Installation](docs/installation.md)
 - [Quickstart and tutorials](docs/tutorials.md)
