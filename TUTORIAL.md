@@ -27,15 +27,15 @@ The app runs on your own computer. Your data stays on your machine, and you need
 
 ### macOS
 
-1. Open the [Releases page](https://github.com/BenAmpel/NoCode-Deep-Learning/releases/latest) and download `NoCode-DL-x.x.x.pkg` (x.x.x is the version number).
-2. Double-click the file and follow the installer. It works on Intel and Apple Silicon Macs.
-3. If macOS says the package is from an "unidentified developer", right-click the file, choose Open, and confirm.
+1. Open the [Releases page](https://github.com/BenAmpel/NoCode-Deep-Learning/releases/latest) and download `NoCode-DL-x.x.x.dmg` (x.x.x is the version number).
+2. Open the file and follow what the window shows. You need a Mac with an Apple chip (M1 or newer) and macOS 14 or newer. Intel Macs are not supported.
+3. If macOS says the app is from an "unidentified developer", right-click the file, choose Open, and confirm.
 4. Open NoCode-DL from your Applications folder.
 
 ### Windows
 
 1. Open the [Releases page](https://github.com/BenAmpel/NoCode-Deep-Learning/releases/latest) and download `NoCode-DL-Setup-x.x.x.exe`.
-2. Double-click the file and follow the installer. It detects whether your computer is x64 or ARM64.
+2. Double-click the file and follow the installer. You need 64-bit Windows on an Intel or AMD processor. Windows on ARM is not tested.
 3. If Windows SmartScreen appears, click More info, then Run anyway.
 4. Open NoCode-DL from the Start menu.
 

@@ -52,7 +52,7 @@ Download the latest installer from the [Releases page](https://github.com/BenAmp
 
 | Platform | Package | Notes |
 |---|---|---|
-| macOS | `NoCode-DL-x.x.x.pkg` | Signed and notarized |
+| macOS 14+ (Apple silicon only) | `NoCode-DL-x.x.x.dmg` | Signed and notarized |
 | Windows | `NoCode-DL-Setup-x.x.x.exe` | Built and tested in native Windows CI |
 
 On first launch, the app downloads Python 3.12 and installs its runtime dependencies.
